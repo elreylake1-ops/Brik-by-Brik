@@ -28,6 +28,7 @@ const STATUS_FOR: Record<string, number> = {
   EMPTY: 400,
   CHECKSUM_MISMATCH: 422,
   KIND_DISABLED: 501,
+  STORAGE_UNAVAILABLE: 503,
 }
 
 const unavailable = () => json({ success: false, error: "STORAGE_UNAVAILABLE" }, 503)
@@ -136,17 +137,14 @@ export async function GET(request: Request, context: RouteContext) {
 
     if (!storageKey) return json({ success: false, error: "IMAGE_NOT_FOUND" }, 404)
 
-    let bytes = store ? await store.get(storageKey) : null
+    const videoThumbnail = storageKey.startsWith("video-evidence/")
+    if (!videoThumbnail && !store) return unavailable()
 
-    if (!bytes && storageKey.startsWith("video-evidence/")) {
-      const videoStorage = getVideoStorageService()
-      bytes = await videoStorage.downloadObject("deal-evidence", storageKey).catch(() => null)
-    }
+    const bytes = videoThumbnail
+      ? await getVideoStorageService().downloadObject("deal-evidence", storageKey).catch(() => null)
+      : await store?.get(storageKey)
 
     if (!bytes) {
-      if (!store && !storageKey.startsWith("video-evidence/")) {
-        return unavailable()
-      }
       return json({ success: false, error: "IMAGE_NOT_AVAILABLE" }, 410) // purged under retention
     }
     if (expectedSha256 && sha256Hex(bytes) !== expectedSha256) {
@@ -164,6 +162,7 @@ export async function GET(request: Request, context: RouteContext) {
       },
     })
   } catch (error) {
+    if (error instanceof BlobPolicyError && error.code === "STORAGE_UNAVAILABLE") return unavailable()
     return serverError("saved-deals.viewing-assessments.evidence-image.get", error)
   }
 }

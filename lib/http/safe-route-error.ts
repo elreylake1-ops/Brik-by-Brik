@@ -22,12 +22,15 @@ function sanitizeErrorMessage(message: string): string {
 }
 
 export function createSafeRouteErrorDiagnostic(routeName: string, error: unknown): SafeRouteErrorDiagnostic {
+  const hosted = process.env.NODE_ENV === "production" ||
+    Boolean(process.env.VERCEL || process.env.VERCEL_ENV || process.env.NEXT_PUBLIC_VERCEL_ENV) ||
+    process.env.APP_ENV === "production" || process.env.APP_ENV === "preview"
   const typedError = error as { name?: unknown; code?: unknown; message?: unknown }
 
   return {
-    errorName: typeof typedError?.name === "string" && typedError.name.trim() ? typedError.name : "Error",
-    errorCode: typeof typedError?.code === "string" && typedError.code.trim() ? typedError.code : null,
-    errorMessage: sanitizeErrorMessage(typeof typedError?.message === "string" ? typedError.message : "Unknown error"),
+    errorName: !hosted && typeof typedError?.name === "string" && typedError.name.trim() ? typedError.name : "Error",
+    errorCode: !hosted && typeof typedError?.code === "string" && typedError.code.trim() ? typedError.code : null,
+    errorMessage: hosted ? "Route failed" : sanitizeErrorMessage(typeof typedError?.message === "string" ? typedError.message : "Unknown error"),
     routeName,
     traceId: randomUUID(),
     timestamp: new Date().toISOString(),

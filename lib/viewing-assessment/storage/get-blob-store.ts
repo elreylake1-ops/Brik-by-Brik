@@ -1,13 +1,10 @@
 import path from "node:path"
 import { BlobPolicyError, type PrivateBlobStore } from "./blob-store"
 import { createLocalFsBlobStore } from "./local-fs-blob-store"
+import { createSupabaseBlobStore } from "./supabase-blob-store"
 
-// Chooses the blob store from configuration. Fails closed:
-//  - nothing configured                         -> no store (routes answer 503 STORAGE_UNAVAILABLE)
-//  - VIEWING_BLOB_STORE=local-fs                -> local filesystem, ONLY outside a deployed environment
-//  - anything else (e.g. a future provider)     -> not implemented, so unavailable
-// A deployed environment (NODE_ENV=production or running on Vercel) is refused for the local store: serverless
-// disks are ephemeral and the local store is a QA tool, not a retention solution.
+// Preview photos use an explicitly configured isolated project and a private bucket.
+// Local evidence uses a development filesystem store.
 
 let testStore: PrivateBlobStore | null | undefined
 
@@ -22,8 +19,15 @@ let cached: { key: string; store: PrivateBlobStore | null } | undefined
 export function getBlobStore(env: Record<string, string | undefined> = process.env): PrivateBlobStore | null {
   if (testStore !== undefined) return testStore
   const mode = env.VIEWING_BLOB_STORE
+  if (mode === "supabase-preview") {
+    if (env.VERCEL_ENV !== "preview" || env.APP_ENV === "production") return null
+    const origin = env.VIEWING_PREVIEW_STORAGE_URL?.trim().replace(/\/$/, "")
+    const serviceKey = env.VIEWING_PREVIEW_STORAGE_KEY?.trim()
+    if (!origin || !/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(origin) || !serviceKey) return null
+    return createSupabaseBlobStore(origin, serviceKey)
+  }
   if (mode !== "local-fs") return null
-  if (env.NODE_ENV === "production" || env.VERCEL) return null
+  if (env.NODE_ENV === "production" || env.VERCEL || env.VERCEL_ENV || env.NEXT_PUBLIC_VERCEL_ENV) return null
   const root = env.VIEWING_BLOB_ROOT?.trim() || path.join(process.cwd(), ".qa-local", "evidence")
   const key = `${mode}|${root}`
   if (cached?.key !== key) {
