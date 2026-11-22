@@ -52,6 +52,24 @@ describe.skipIf(!gate.enabled)("Postgres viewing repository (isolated QA only)",
     }
   })
 
+  it("persists room-labelled photo evidence with the server registration time", async () => {
+    const dealId = await makeDeal()
+    try {
+      const { record } = await repo.createAssessment({ dealId, idempotencyKey: "pg-photo-test", checklistVersion: "v1", createdBy: "op" })
+      const photo = await repo.addAsset(dealId, record.id, {
+        asset: { filename: "viewing-photo.jpg", mimeType: "image/jpeg", sizeBytes: 1000, durationSeconds: 0, contentSha256: null },
+        frames: [{ timestampSeconds: 0, room: "Kitchen" }],
+        createdBy: "op",
+      })
+      expect(photo?.status).toBe("ok")
+      if (photo?.status !== "ok") throw new Error("Photo was not registered")
+      const evidence = (await repo.getEvidenceContext(dealId, record.id))?.evidence[0]
+      expect(evidence).toMatchObject({ room: "Kitchen", photoRegisteredAt: photo.asset.createdAt, timestampSeconds: 0 })
+    } finally {
+      await db.query(`DELETE FROM ${S}.saved_deals WHERE id = $1`, [dealId])
+    }
+  })
+
   describe("database-enforced rules", () => {
     async function seed() {
       const dealId = await makeDeal()

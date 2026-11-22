@@ -29,6 +29,7 @@ export type WorkItemKind =
 export type SourceEvidenceRef = {
   evidenceId: string
   assetId: string
+  photoRegisteredAt?: string
   timestampSeconds: number
   room?: string
 }

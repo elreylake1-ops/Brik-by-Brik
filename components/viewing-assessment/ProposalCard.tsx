@@ -106,6 +106,7 @@ export default function ProposalCard({ item, title, simulated, busy, evidence, i
               src={`${assessmentBase}/evidence/${encodeURIComponent(id)}/image`}
               hasImage={imageIds.has(id)}
               timestampSeconds={e.timestampSeconds}
+              photoRegisteredAt={e.photoRegisteredAt}
               room={e.room}
               clipFilename={e.clipFilename}
               fetchImpl={fetchImpl}

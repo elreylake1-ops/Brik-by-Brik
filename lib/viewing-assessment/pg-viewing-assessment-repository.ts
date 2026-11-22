@@ -194,6 +194,7 @@ export const pgViewingAssessmentRepository: ViewingAssessmentRepository = {
             id,
             assetId: record.id,
             clipFilename: record.filename,
+            ...(record.mimeType === "image/jpeg" ? { photoRegisteredAt: record.createdAt } : {}),
             timestampSeconds: frame.timestampSeconds,
             ...(frame.requestedTimestampSeconds !== undefined ? { requestedTimestampSeconds: frame.requestedTimestampSeconds } : {}),
             ...(frame.captureMethod ? { captureMethod: frame.captureMethod } : {}),
@@ -225,7 +226,7 @@ export const pgViewingAssessmentRepository: ViewingAssessmentRepository = {
       [assessmentId]
     )
     const evidence = await query(
-      `SELECT e.id, e.asset_id, e.timestamp_seconds, e.requested_timestamp_seconds, e.capture_method, e.capture_confidence, e.room, a.filename
+      `SELECT e.id, e.asset_id, e.timestamp_seconds, e.requested_timestamp_seconds, e.capture_method, e.capture_confidence, e.room, a.filename, a.mime_type, a.created_at AS asset_created_at
        FROM ${S}.viewing_evidence e JOIN ${S}.viewing_assets a ON a.id = e.asset_id
        WHERE e.assessment_id = $1 ORDER BY a.created_at, a.id, e.timestamp_seconds, e.ordinal`, // clip, then time, then submission position: never a generated id
       [assessmentId]
@@ -236,6 +237,7 @@ export const pgViewingAssessmentRepository: ViewingAssessmentRepository = {
         id: r.id,
         assetId: r.asset_id,
         clipFilename: r.filename,
+        ...(r.mime_type === "image/jpeg" ? { photoRegisteredAt: new Date(r.asset_created_at).toISOString() } : {}),
         timestampSeconds: Number(r.timestamp_seconds),
         ...(r.requested_timestamp_seconds !== null ? { requestedTimestampSeconds: Number(r.requested_timestamp_seconds) } : {}),
         ...(r.capture_method ? { captureMethod: r.capture_method } : {}),

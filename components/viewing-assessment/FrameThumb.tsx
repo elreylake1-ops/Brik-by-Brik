@@ -15,6 +15,7 @@ type Props = {
   src: string
   hasImage: boolean
   timestampSeconds: number
+  photoRegisteredAt?: string
   room?: string
   clipFilename?: string
   fetchImpl?: typeof fetch
@@ -27,7 +28,7 @@ type View = { kind: "loading" } | { kind: "ready"; url: string } | { kind: "unav
 const reasonFor = (status: number) =>
   status === 401 ? "sign in to view the image" : status === 404 || status === 410 ? "image no longer stored" : status === 503 ? "storage unavailable here" : "image unavailable"
 
-export default function FrameThumb({ src, hasImage, timestampSeconds, room, clipFilename, fetchImpl, headers }: Props) {
+export default function FrameThumb({ src, hasImage, timestampSeconds, photoRegisteredAt, room, clipFilename, fetchImpl, headers }: Props) {
   const [view, setView] = useState<View>({ kind: "loading" })
 
   useEffect(() => {
@@ -50,8 +51,8 @@ export default function FrameThumb({ src, hasImage, timestampSeconds, room, clip
     }
   }, [src, hasImage, fetchImpl, headers])
 
-  const caption = `${formatClock(timestampSeconds)}${room ? ` · ${room}` : ""}`
-  const exact = `${timestampSeconds.toFixed(2)} s into ${clipFilename ?? "the clip"}`
+  const caption = `${photoRegisteredAt ? `Photo · ${photoRegisteredAt}` : formatClock(timestampSeconds)}${room ? ` · ${room}` : ""}`
+  const exact = photoRegisteredAt ? `Photo registered ${photoRegisteredAt}` : `${timestampSeconds.toFixed(2)} s into ${clipFilename ?? "the clip"}`
   return (
     <figure className="w-28 text-xs" data-testid="frame-thumb">
       {!hasImage ? (

@@ -31,7 +31,7 @@ export type BuilderPackItem = {
   specialistInspectionRequired: boolean
   needsBuilderVerification: true
   /** What was seen, by frame and time. Observations are the reviewing human's wording. */
-  evidence: { evidenceId: string; timestampSeconds: number; room?: string; observation: string }[]
+  evidence: { evidenceId: string; timestampSeconds: number; photoRegisteredAt?: string; room?: string; observation: string }[]
 }
 
 export type BuilderPackMeasurement = {

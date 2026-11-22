@@ -55,7 +55,7 @@ function toSource(item: CheckItem, evidenceById: Map<string, VideoEvidenceRef>):
   const evidence = item.proposal.evidenceIds
     .map((id) => evidenceById.get(id))
     .filter((e): e is VideoEvidenceRef => Boolean(e))
-    .map((e) => ({ evidenceId: e.id, assetId: e.assetId, timestampSeconds: e.timestampSeconds, ...(e.room ? { room: e.room } : {}) }))
+    .map((e) => ({ evidenceId: e.id, assetId: e.assetId, timestampSeconds: e.timestampSeconds, ...(e.photoRegisteredAt ? { photoRegisteredAt: e.photoRegisteredAt } : {}), ...(e.room ? { room: e.room } : {}) }))
   if (evidence.length === 0) return "NO_EVIDENCE"
   const edited = review.disposition === "EDITED"
   return {

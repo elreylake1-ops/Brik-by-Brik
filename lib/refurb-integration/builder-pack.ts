@@ -72,7 +72,7 @@ export function buildBuilderQuotePack(input: {
     priceRequested: item.kind !== "SPECIALIST_INSPECTION",
     specialistInspectionRequired: item.kind === "SPECIALIST_INSPECTION",
     needsBuilderVerification: true,
-    evidence: item.sources.flatMap((s) => s.evidence.map((e) => ({ evidenceId: e.evidenceId, timestampSeconds: e.timestampSeconds, ...(e.room ? { room: e.room } : {}), observation: s.reviewedObservation }))),
+    evidence: item.sources.flatMap((s) => s.evidence.map((e) => ({ evidenceId: e.evidenceId, timestampSeconds: e.timestampSeconds, ...(e.photoRegisteredAt ? { photoRegisteredAt: e.photoRegisteredAt } : {}), ...(e.room ? { room: e.room } : {}), observation: s.reviewedObservation }))),
   }))
 
   const unknown = rows.filter((r) => r.basis === "UNKNOWN")

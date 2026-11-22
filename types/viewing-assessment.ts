@@ -40,6 +40,7 @@ export type VideoEvidenceRef = {
   id: string // exact frame/evidence id supplied to the analysis job
   assetId: string
   clipFilename?: string
+  photoRegisteredAt?: string // server time when the still image was registered
   timestampSeconds: number // actual media position used for the frame in the ORIGINAL clip
   requestedTimestampSeconds?: number // requested sampler position; absent only on legacy evidence
   captureMethod?: VideoCaptureMethod

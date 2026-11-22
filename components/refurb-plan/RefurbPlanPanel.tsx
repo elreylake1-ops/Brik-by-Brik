@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useRef, useState } from "react"
 import { formatCurrency } from "@/lib/formatters"
 import type { FinancialState } from "@/types/refurb-financial"
 import type { ConfirmedPlanRecord, PlanComputation, ProposedWorkItem, ScopeLevel, WorkProposal } from "@/types/refurb-integration"
@@ -358,6 +358,8 @@ export default function RefurbPlanPanel({ dealId, assessmentId, initial, spec, f
           <p className="mt-1 text-xs">
             Confirmed scope: version {current.record.version}, {new Date(current.record.confirmedAt).toLocaleString()}{current.record.measurementSetVersion ? `, measurements v${current.record.measurementSetVersion}` : ""}.{" "}
             {current.stale ? <strong className="text-red-700">Out of date ({current.staleReasons.join(", ").toLowerCase().replace(/_/g, " ")}). Re-confirm.</strong> : null}{" "}
+            <a className="underline font-medium text-slate-900" href={`/saved-deals/${encodeURIComponent(dealId)}/schedule-of-works?assessmentId=${encodeURIComponent(assessmentId)}`}>Schedule of works (draft)</a> ·{" "}
+            <a className="underline font-medium text-slate-900" href={`/saved-deals/${encodeURIComponent(dealId)}/lender-condition?assessmentId=${encodeURIComponent(assessmentId)}`}>Lender condition brochure (draft)</a> ·{" "}
             <a className="underline font-medium text-slate-900" href={`/saved-deals/${encodeURIComponent(dealId)}/builder-pack?assessmentId=${encodeURIComponent(assessmentId)}`}>Builder pack (draft)</a> ·{" "}
             <a className="underline font-medium text-slate-900" href={`/saved-deals/${encodeURIComponent(dealId)}/passport?assessmentId=${encodeURIComponent(assessmentId)}`}>Deal Passport (draft)</a> ·{" "}
             <a className="underline text-slate-500" href={`${base}/builder-pack`} title="Raw JSON API output" target="_blank" rel="noreferrer">JSON</a>
@@ -582,7 +584,21 @@ export default function RefurbPlanPanel({ dealId, assessmentId, initial, spec, f
                 <tr><td>Refurbishment cost</td><td>{money(content.authoritative.refurbCost)}</td><td>{money(content.recalculatedBaseline?.refurbCost)}</td><td>{money(content.proposed?.refurbCost)}{content.completeness === "HAS_EXCLUSIONS_OR_UNRESOLVED_QUANTITIES" ? " (partial scope)*" : ""}</td></tr>
                 <tr><td>Total cost</td><td>{money(content.authoritative.storedEngineResult?.totalCost)}</td><td>{money(content.recalculatedBaseline?.totalCost)}</td><td>{money(content.proposed?.totalCost)}{content.completeness === "HAS_EXCLUSIONS_OR_UNRESOLVED_QUANTITIES" ? " (provisional)*" : ""}</td></tr>
                 <tr><td>Profit</td><td>{money(content.authoritative.storedEngineResult?.profit)}</td><td>{money(content.recalculatedBaseline?.profit)}</td><td>{money(content.proposed?.profit)}{content.completeness === "HAS_EXCLUSIONS_OR_UNRESOLVED_QUANTITIES" ? " (provisional)*" : ""}</td></tr>
-                <tr><td>True MAO (20%)</td><td>{money(content.authoritative.storedEngineResult?.trueMao?.twentyPercent)}</td><td>{money(content.recalculatedBaseline?.trueMao?.twentyPercent)}</td><td>{money(content.proposed?.trueMao?.twentyPercent)}{content.completeness === "HAS_EXCLUSIONS_OR_UNRESOLVED_QUANTITIES" ? " (provisional)*" : ""}</td></tr>
+                {([
+                  ["15%", "fifteenPercent"],
+                  ["20%", "twentyPercent"],
+                  ["25%", "twentyFivePercent"],
+                ] as const).map(([target, field]) => (
+                  <tr key={field}>
+                    <td>True MAO ({target})</td>
+                    <td>{money(content.authoritative.storedEngineResult?.trueMao?.[field])}</td>
+                    <td>{money(content.recalculatedBaseline?.trueMao?.[field])}</td>
+                    <td>
+                      {money(content.proposed?.trueMao?.[field])}
+                      {content.completeness === "HAS_EXCLUSIONS_OR_UNRESOLVED_QUANTITIES" ? " (provisional)*" : ""}
+                    </td>
+                  </tr>
+                ))}
                 <tr><td>Engine verdict (informational)</td><td>{content.authoritative.storedEngineResult?.verdictStatus ?? "n/a"}</td><td>{content.recalculatedBaseline?.verdictStatus ?? "n/a"}</td><td>{content.proposed?.verdictStatus ?? "n/a"}{content.completeness === "HAS_EXCLUSIONS_OR_UNRESOLVED_QUANTITIES" && content.proposed?.verdictStatus === "GO" ? " (provisional)*" : ""}</td></tr>
               </tbody>
             </table>

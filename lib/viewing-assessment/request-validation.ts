@@ -1,5 +1,5 @@
 import { OUTCOME_RESULTS, OUTCOME_SOURCES, VIDEO_CAPTURE_CONFIDENCES, VIDEO_CAPTURE_METHODS, VIEWING_CHECK_STATUSES, type OutcomeInput, type OutcomeResult, type OutcomeSource, type VideoCaptureConfidence, type VideoCaptureMethod, type ViewingCheckStatus } from "@/types/viewing-assessment"
-import { ALLOWED_VIDEO_MIME_TYPES, MAX_CLIP_BYTES, MAX_CLIP_SECONDS, MAX_FRAMES_PER_CLIP } from "./capture-limits"
+import { ALLOWED_VIDEO_MIME_TYPES, MAX_CLIP_BYTES, MAX_CLIP_SECONDS, MAX_FRAME_BYTES, MAX_FRAMES_PER_CLIP } from "./capture-limits"
 
 // Strict allowlist parsers for client bodies. Unknown keys are rejected, so a client can never
 // supply ownership (dealId/createdBy), reviewer identity/time, proposal status, storage keys, or
@@ -69,15 +69,16 @@ export function parseAddEvidence(body: unknown): ParseResult<AddEvidenceBody> {
 
   const filename = text(clip.filename, "clip.filename", 1, 255, errors)
   if (filename && BAD_FILENAME.test(filename)) errors.push("clip.filename must not contain path separators")
-  if (!ALLOWED_VIDEO_MIME_TYPES.includes(clip.mimeType as never)) errors.push("clip.mimeType is not supported")
+  const photo = clip.mimeType === "image/jpeg"
+  if (!photo && !ALLOWED_VIDEO_MIME_TYPES.includes(clip.mimeType as never)) errors.push("clip.mimeType is not supported")
   const { sizeBytes, durationSeconds } = clip
-  if (!Number.isInteger(sizeBytes) || (sizeBytes as number) < 1 || (sizeBytes as number) > MAX_CLIP_BYTES) {
+  if (!Number.isInteger(sizeBytes) || (sizeBytes as number) < 1 || (sizeBytes as number) > (photo ? MAX_FRAME_BYTES : MAX_CLIP_BYTES)) {
     errors.push("clip.sizeBytes out of range")
   }
   if (
     typeof durationSeconds !== "number" ||
     !Number.isFinite(durationSeconds) ||
-    durationSeconds <= 0 ||
+    (photo ? durationSeconds !== 0 : durationSeconds <= 0) ||
     durationSeconds > MAX_CLIP_SECONDS
   ) {
     errors.push("clip.durationSeconds out of range")
@@ -134,6 +135,9 @@ export function parseAddEvidence(body: unknown): ParseResult<AddEvidenceBody> {
     })
   }
 
+  if (photo && (frames.length !== 1 || !frames[0]?.room || frames[0]?.captureMethod !== undefined)) {
+    errors.push("A photo must have one room-labelled image without video capture metadata")
+  }
   if (errors.length) return fail(errors)
   return {
     ok: true,

@@ -20,7 +20,7 @@ export default function BuilderPackView({ pack }: { pack: BuilderQuotePack }) {
         <div>
           <h2 className="text-sm font-bold text-emerald-950">Contractor Quotation Schedule Ready</h2>
           <p className="text-xs text-emerald-800">
-            Formatted for standard browser printing. Select <strong>"Save as PDF"</strong> or your local printer.
+            Formatted for standard browser printing. Select <strong>Save as PDF</strong> or your local printer.
           </p>
         </div>
         <button
@@ -131,7 +131,7 @@ export default function BuilderPackView({ pack }: { pack: BuilderQuotePack }) {
                   <ul className="mt-1 list-disc pl-4 space-y-0.5 text-slate-600">
                     {item.evidence.map((ev, i) => (
                       <li key={i}>
-                        {ev.timestampSeconds.toFixed(1)}s {ev.room ? `(${ev.room})` : ""}: {ev.observation}
+                        {ev.photoRegisteredAt ? `Photo registered ${ev.photoRegisteredAt}` : `${ev.timestampSeconds.toFixed(1)}s`} {ev.room ? `(${ev.room})` : ""}: {ev.observation}
                       </li>
                     ))}
                   </ul>

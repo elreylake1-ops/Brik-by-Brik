@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation"
 import { useState } from "react"
 import ChecklistReview, { type CheckMeta } from "./ChecklistReview"
 import ProposalCard, { type ReviewBody } from "./ProposalCard"
+import PhotoCapture from "./PhotoCapture"
 import VideoCapture from "./VideoCapture"
 import VideoEvidencePanel from "./VideoEvidencePanel"
 import { buildCheckStates } from "@/lib/viewing-assessment/check-states"
@@ -202,6 +203,8 @@ export default function ViewingAssessmentPanel({ dealId, assessments, detail, ch
             <p className="text-sm text-slate-700">No evidence registered: nothing can be analysed, and every check stays not assessed.</p>
           ) : null}
 
+          <PhotoCapture key={assessmentId} baseUrl={assessmentBase} onSaved={() => router.refresh()} fetchImpl={fetchImpl} headers={headers} />
+
           <VideoEvidencePanel
             dealId={dealId}
             assessmentId={detail.assessment.id}
@@ -232,7 +235,7 @@ export default function ViewingAssessmentPanel({ dealId, assessments, detail, ch
               <ul className="mt-1 list-disc pl-5 text-slate-700">
                 {detail.evidence.map((e) => (
                   <li key={e.id}>
-                    {e.clipFilename ?? "clip"} @ {formatClock(e.timestampSeconds)}
+                    {e.clipFilename ?? "clip"} · {e.photoRegisteredAt ? `Photo registered ${e.photoRegisteredAt}` : formatClock(e.timestampSeconds)}
                     {e.room ? ` (${e.room})` : ""}: {imageIds.has(e.id) ? "image stored privately" : "no image (metadata only)"}
                   </li>
                 ))}
