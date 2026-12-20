@@ -9,6 +9,7 @@ import type { DueDiligenceInput, DueDiligenceResult } from "@/types/due-diligenc
 import type { OverrideApplied, CostOverride } from "@/types/overrides"
 import type { RefurbScopeInput, RefurbCostResult } from "@/types/scope"
 import type { RefurbTimeline } from "@/types/refurb"
+import type { ViewingRoom } from "@/types/viewing-estimate"
 
 export type DealVerdictStatus = "GO" | "CONDITIONAL" | "NO-GO" | "ANALYSIS ONLY"
 
@@ -26,6 +27,7 @@ export type DealConfidence = {
 
 export type DealWithRefurbResult = {
   deal: DealResult
+  viewingRooms?: ViewingRoom[]
   refurbSource: "manual" | "generated"
   refurb?: RefurbCostResult
   timeline?: RefurbTimeline
@@ -203,6 +205,7 @@ export function analyzeDealWithRefurb(
     return {
       deal,
       refurbSource: "generated",
+      ...(refurbScope.viewingRooms ? { viewingRooms: refurbScope.viewingRooms } : {}),
       refurb,
       timeline,
       dueDiligence,

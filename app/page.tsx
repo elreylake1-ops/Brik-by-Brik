@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useCallback } from "react"
 import CalculatorForm from "@/components/CalculatorForm"
 import ResultsDisplay from "@/components/ResultsDisplay"
 import RefurbScopeForm from "@/components/RefurbScopeForm"
+import { ViewingEstimatePanel } from "@/components/ViewingEstimatePanel"
 import RefurbBreakdownSummary from "@/components/RefurbBreakdownSummary"
 import EngineAnalysisPanel from "@/components/EngineAnalysisPanel"
 import InvestorSummaryRoutePanel from "@/components/investor-summary/InvestorSummaryRoutePanel"
@@ -191,6 +192,7 @@ export default function Home() {
   const [inputs, setInputs] = useState<DealInputs>(defaultInputs)
   const [useScope, setUseScope] = useState(false)
   const [scope, setScope] = useState<RefurbScopeInput>(defaultScope)
+  const [viewingReset, setViewingReset] = useState(0)
   const [saveAddress, setSaveAddress] = useState("")
   const [saveListingUrl, setSaveListingUrl] = useState("")
   const [saveNextAction, setSaveNextAction] = useState("")
@@ -344,6 +346,7 @@ export default function Home() {
     }
 
     setInputs(presetState.inputs)
+    setViewingReset(n => n + 1)
     setScope(presetState.scope)
     setUseScope(presetState.useScope)
   }
@@ -846,9 +849,25 @@ export default function Home() {
           )}
         </div>
 
+        <div className="mt-6">
+          <ViewingEstimatePanel key={viewingReset} scope={scope} onApply={(rooms, majorWorks) => {
+            setScope(previous => ({ ...previous, viewingRooms: rooms, majorWorks }))
+            setUseScope(true)
+          }} />
+        </div>
+
         {useScope && (
           <div className="mt-6 grid gap-6 lg:grid-cols-2">
-            <RefurbScopeForm value={scope} onChange={setScope} />
+            {scope.viewingRooms ? (
+              <div className="rounded-xl border bg-white p-5">
+                <h2 className="font-semibold">Viewing schedule active</h2>
+                <p className="mt-2 text-sm">Costs use the reviewed room schedule above.</p>
+                <button type="button" className="mt-3 rounded border px-3 py-2 text-sm" onClick={() => {
+                  setScope(previous => ({ ...previous, viewingRooms: undefined }))
+                  setViewingReset(n => n + 1)
+                }}>Return to standard scope</button>
+              </div>
+            ) : <RefurbScopeForm value={scope} onChange={setScope} />}
             <RefurbBreakdownSummary
               refurb={result.refurb!}
               timeline={result.timeline!}

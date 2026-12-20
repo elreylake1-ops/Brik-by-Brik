@@ -1,0 +1,17 @@
+name: BrikRoomScan
+options:
+  bundleIdPrefix: com.elreylake.brik
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  BrikRoomScan:
+    type: application
+    platform: iOS
+    sources: [BrikRoomScan]
+    settings:
+      base:
+        SWIFT_VERSION: "5.0"
+        PRODUCT_BUNDLE_IDENTIFIER: com.elreylake.brik.roomscan
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_NSCameraUsageDescription: Scan rooms to estimate refurbishment quantities.
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES

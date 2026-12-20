@@ -1,4 +1,5 @@
 import type { Trade, GeneratedRefurbTask } from "@/types/refurb"
+import type { ViewingRoom } from "@/types/viewing-estimate"
 
 export type KitchenScope = "keep" | "refresh" | "upgrade" | "full_replace"
 export type KitchenSize = "small" | "medium" | "large"
@@ -6,6 +7,7 @@ export type BathroomScope = "cosmetic" | "partial" | "full_replace"
 export type BedroomScope = "none" | "paint" | "flooring" | "full_refurb" | "cosmetic_refresh"
 
 export type RefurbScopeInput = {
+  viewingRooms?: ViewingRoom[]
   bedrooms: number
   bathrooms: number
   floorAreaSqm?: number
