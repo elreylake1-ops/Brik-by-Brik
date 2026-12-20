@@ -1,6 +1,7 @@
 import type { RefurbTaskTemplate, GeneratedRefurbTask } from "@/types/refurb"
 import type { RefurbScopeInput, KitchenSize } from "@/types/scope"
 import { TASK_TEMPLATES } from "@/lib/data/task-cost-library"
+import { viewingRoomTasks } from "@/lib/viewing-estimate/schedule"
 
 // All default assumptions named here — nothing hidden in logic
 const DEFAULTS = {
@@ -68,6 +69,16 @@ function unsupportedScopeStub(
 }
 
 export function generateTasksFromScope(scopeInput: RefurbScopeInput): GeneratedRefurbTask[] {
+  if (scopeInput.viewingRooms !== undefined) {
+    // Whole-property works are generated once. Room tasks replace the aggregate room scope.
+    const wholeProperty = generateTasksFromScope({
+      ...scopeInput, viewingRooms: undefined,
+      kitchen: { scope: "keep", size: "medium" },
+      bathroom: { scope: "cosmetic" }, bedroom: { scope: "none" },
+      flooring: { replaceWholeProperty: false },
+    })
+    return [...viewingRoomTasks(scopeInput.viewingRooms), ...wholeProperty]
+  }
   const { bedrooms, bathrooms, floorAreaSqm, kitchen, bathroom, bedroom, flooring, majorWorks } =
     scopeInput
   const tasks: GeneratedRefurbTask[] = []
