@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from "react"
 import CalculatorForm from "@/components/CalculatorForm"
+import PropertyConversionStudio from "@/components/PropertyConversionStudio"
 import ResultsDisplay from "@/components/ResultsDisplay"
 import RefurbScopeForm from "@/components/RefurbScopeForm"
 import RefurbBreakdownSummary from "@/components/RefurbBreakdownSummary"
@@ -857,6 +858,11 @@ export default function Home() {
         )}
 
         {hasDealInput && <EngineAnalysisPanel inputs={inputs} result={result} />}
+
+        <PropertyConversionStudio
+          currentDeal={{ ...inputs, refurbCost: useScope ? (result.refurb?.totalRefurbCost ?? inputs.refurbCost) : inputs.refurbCost }}
+          onApply={deal => { setInputs(deal); setUseScope(false) }}
+        />
 
         {hasDealInput && (
           <div className="mt-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
