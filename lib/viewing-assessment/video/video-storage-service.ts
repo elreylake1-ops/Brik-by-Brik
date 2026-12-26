@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto"
 import { getLocalFsVideoStorageService } from "./local-fs-video-storage"
+import { isQaEnvironment } from "@/lib/qa-security"
 
 export type VideoStorageObjectMetadata = {
   bucket: string
@@ -262,13 +263,22 @@ export function __setVideoStorageServiceForTests(service: IVideoStorageService |
   testStorageService = service
 }
 
+export class VideoStorageUnavailableError extends Error {
+  constructor() {
+    super("Durable video storage is not configured.")
+    this.name = "VideoStorageUnavailableError"
+  }
+}
+
 export function getVideoStorageService(): IVideoStorageService {
   if (testStorageService !== undefined && testStorageService !== null) {
     return testStorageService
   }
-  // In development/test with no Supabase configured, fall back to local-fs if configured, or in-memory store
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    if (process.env.VIEWING_BLOB_STORE === "local-fs" && process.env.NODE_ENV !== "production" && !process.env.VERCEL) {
+  // Ephemeral storage is only an isolated local/test fallback. Never issue fake upload
+  // URLs or lose customer evidence silently when a hosted deployment is misconfigured.
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || !process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()) {
+    if (!isQaEnvironment()) throw new VideoStorageUnavailableError()
+    if (process.env.VIEWING_BLOB_STORE === "local-fs") {
       return getLocalFsVideoStorageService()
     }
     return new InMemoryVideoStorageService()

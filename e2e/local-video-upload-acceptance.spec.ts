@@ -6,8 +6,6 @@ import net from "node:net"
 import path from "node:path"
 import pg from "pg"
 import { inspectMedia } from "../lib/viewing-assessment/video/media-inspector"
-import { isQaEnvironment } from "../lib/qa-security"
-import { externalUploadServer, verifyExternalRuntimeIdentity } from "./local-upload-server-ownership"
 
 const root = path.resolve(__dirname, "..")
 const SCHEMA = "brik_by_brik_engine"
@@ -79,18 +77,11 @@ test.describe.serial("Local Browser Video Upload & Extraction Acceptance (Genuin
       throw new Error(`Connected to unexpected database: ${dbCheck.rows[0]?.db}`)
     }
     lifecycle("T2 database-ready", { database: dbCheck.rows[0]?.db })
-    const externalServer = externalUploadServer(process.env)
-    const externalIssuer = process.env.E2E_EXTERNAL_IDP_ISSUER
-    const externalRunIdentity = process.env.E2E_EXTERNAL_RUN_IDENTITY
-    const externalIssuerFingerprint = process.env.E2E_EXTERNAL_IDP_ISSUER_FINGERPRINT
-    if (externalServer && (!process.env.E2E_EXTERNAL_OPERATOR_PASSWORD || !externalIssuer || !externalRunIdentity || !externalIssuerFingerprint)) throw new Error("external server IdP handoff is required")
-
-    // 2. Start ephemeral Identity Provider simulator
-    if (!externalServer) {
-      sim = await startIdentitySimulator()
-      operatorPassword = sim.accounts["operator@qa.test"].password
-      lifecycle("T3 idp-ready")
-    } else operatorPassword = process.env.E2E_EXTERNAL_OPERATOR_PASSWORD!
+    // Always own the isolated runtime and its ephemeral identity provider. Reusing an
+    // arbitrary server cannot prove that this run targets the disposable database.
+    sim = await startIdentitySimulator()
+    operatorPassword = sim.accounts["operator@qa.test"].password
+    lifecycle("T3 idp-ready")
 
     // 3. Each run has a random deal ID. Append-only records are cleared by the
     // post-test isolated QA baseline recovery, not by row-level deletion.
@@ -107,18 +98,6 @@ test.describe.serial("Local Browser Video Upload & Extraction Acceptance (Genuin
       ) VALUES ($1, $2, $3, $4, $5, 'RESIDENTIAL', 'PENDING_REVIEW', 'ACTIVE', 'EVALUATION', $6, $7, NOW(), NOW())`,
       [DEAL_ID, DEAL_ADDRESS, INITIAL_PURCHASE, INITIAL_GDV, INITIAL_REFURB, JSON.stringify(engineResult), JSON.stringify(riskSummary)]
     )
-
-    if (externalServer) {
-      const readiness = await fetch(`${externalServer.baseUrl}/sign-in`)
-      if (readiness.status !== 200) throw new Error(`external upload server readiness failed: ${readiness.status}`)
-      const identity = await fetch(`${externalServer.baseUrl}/api/qa/runtime-identity`)
-      if (identity.status !== 200) throw new Error("external upload server identity probe failed")
-      const marker = await identity.json()
-      verifyExternalRuntimeIdentity({ runIdentity: externalRunIdentity!, idpIssuerFingerprint: externalIssuerFingerprint! }, marker)
-      baseUrl = externalServer.baseUrl
-      lifecycle("T4 external-server-reused", { baseUrl, issuer: externalIssuer })
-      return
-    }
 
     // 4. Allocate isolated local port and spawn Next.js under the supported local development runtime
     const appPort = await new Promise<number>((resolve) => {
@@ -152,7 +131,7 @@ test.describe.serial("Local Browser Video Upload & Extraction Acceptance (Genuin
           OPERATOR_PASSWORD_GRANT_API_KEY: sim.apiKey,
           OPERATOR_ALLOWED_SUBJECTS: sim.accounts["operator@qa.test"].subject,
           NODE_EXTRA_CA_CERTS: sim.caFile,
-          SAVED_DEALS_AUTH_ENFORCEMENT: "development-open",
+          SAVED_DEALS_AUTH_ENFORCEMENT: "strict",
         },
       }
     )

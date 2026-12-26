@@ -2,7 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "dev/android-viewing-handoff": false
+      "dev/android-viewing-handoff": false,
+      "codex/pilot-readiness": false
     }
   }
 }

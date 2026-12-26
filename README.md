@@ -20,6 +20,12 @@ The focus remains correctness, auditability, and separation of business logic fr
 
 ---
 
+## Commercial pilot readiness
+
+The viewing development branch is an internal operator application, not yet a
+verified self-service customer product. See the [verified gap register and pilot
+acceptance sequence](docs/commercial-readiness/PILOT_READINESS.md).
+
 ## Current Status
 
 | Area | Status |
