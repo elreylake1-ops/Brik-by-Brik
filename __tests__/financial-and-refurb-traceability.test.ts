@@ -64,10 +64,10 @@ describe("Financial and Refurbishment Traceability", () => {
     // A rejected roof finding (C01) leaves roof: false
     const scopeWithoutRoof: RefurbScopeInput = {
       bedrooms: 4,
-      bathrooms: 3,
+      bathrooms: 0,
       floorAreaSqm: 240,
       kitchen: { scope: "keep", size: "medium" },
-      bathroom: { scope: "none" as any },
+      bathroom: { scope: "cosmetic" },
       bedroom: { scope: "none" },
       flooring: { replaceWholeProperty: false },
       majorWorks: { roof: false, boiler: false, rewire: false },

@@ -15,6 +15,7 @@ import type { RefurbScopeInput } from "@/types/scope"
 import type { SavedDealRecord } from "@/lib/operator-command/saved-deals-repository"
 import type { PdfEvidencePack } from "@/lib/pdf-evidence-pack/pdf-evidence-pack-types"
 import type { EvidenceItem } from "@/types/investor-shield"
+import { INVESTOR_SUMMARY_PRESENTATION_EMPTY_FIXTURE } from "./fixtures/investor-summary-fixtures"
 import { INVESTOR_SHIELD_DEFAULT_GATES } from "@/lib/investor-shield/default-gates"
 
 describe("Work Package 4A: Contractor Quote-to-Investor Shield Acceptance Lifecycle", () => {
@@ -400,7 +401,7 @@ describe("Work Package 4A: Contractor Quote-to-Investor Shield Acceptance Lifecy
 
     expect(builderPack.items.length).toBe(2)
     // Confidentiality check: internal pricing and margins are omitted
-    expect(builderPack.items.every((item) => (item as any).internalRate === undefined)).toBe(true)
+    for (const item of builderPack.items) expect(item).not.toHaveProperty("internalRate")
     expect(builderPack.pricingSheet.lines.length).toBe(2)
 
     // 4. Deal Passport
@@ -412,7 +413,7 @@ describe("Work Package 4A: Contractor Quote-to-Investor Shield Acceptance Lifecy
         generationMode: "MANUAL_CURRENT_LIVE_STATE",
       },
       identity: { dealId: "deal-wp4a-audit", generatedAt: "2026-10-23T15:00:00.000Z", version: "1.0", dealAddress: "14 Elm Road, Leeds LS1 4HY" },
-      investorSummary: {} as any,
+      investorSummary: INVESTOR_SUMMARY_PRESENTATION_EMPTY_FIXTURE,
       investorShield: {
         dealId: "deal-wp4a-audit",
         overallStatus: "CAUTION",

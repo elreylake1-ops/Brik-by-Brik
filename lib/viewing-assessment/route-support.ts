@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { createSafeRouteErrorDiagnostic } from "@/lib/http/safe-route-error"
 import { getSavedDealById } from "@/lib/operator-command/saved-deals-repository"
 import { requireSavedDealReadAccess } from "@/lib/operator-command/require-saved-deal-read-access"
+import { VideoStorageUnavailableError } from "./video/video-storage-service"
 import { MAX_BODY_BYTES } from "./request-validation"
 
 // Shared route plumbing for the viewing-assessment endpoints.
@@ -125,6 +126,9 @@ export const invalidInput = (errors: string[]) =>
 export const assessmentNotFound = () => json({ success: false, error: "ASSESSMENT_NOT_FOUND" }, 404)
 
 export function serverError(routeName: string, error: unknown) {
+  if (error instanceof VideoStorageUnavailableError) {
+    return json({ success: false, error: "VIDEO_STORAGE_UNAVAILABLE", message: "Video upload is temporarily unavailable. Please try again later." }, 503)
+  }
   const diagnostic = createSafeRouteErrorDiagnostic(routeName, error)
   console.error("Viewing assessment route failed.", diagnostic)
   return json({ success: false, error: "VIEWING_ASSESSMENT_FAILED", traceId: diagnostic.traceId }, 500)

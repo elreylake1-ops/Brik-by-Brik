@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react"
 import { notFound } from "next/navigation"
 import RefurbPlanPanel from "@/components/refurb-plan/RefurbPlanPanel"
 import ViewingAssessmentPanel from "@/components/viewing-assessment/ViewingAssessmentPanel"
@@ -40,6 +41,7 @@ export default async function ViewingAssessmentPage({ params, searchParams }: Pa
   let assessments: Awaited<ReturnType<typeof repo.listAssessments>>
   let detail: Awaited<ReturnType<typeof loadAssessmentDetail>> = null
   let refurb: Awaited<ReturnType<typeof getProposalAndCurrent>> = null
+  let quoteOverrides: ComponentProps<typeof RefurbPlanPanel>["initial"]["quoteOverrides"] = []
   let financial: Awaited<ReturnType<typeof getFinancialState>> = "not_found"
   try {
     deal = await getSavedDealById(dealId)
@@ -51,7 +53,7 @@ export default async function ViewingAssessmentPage({ params, searchParams }: Pa
     refurb = selected ? await getProposalAndCurrent(getRefurbDeps(), dealId, selected) : null
     financial = selected ? await getFinancialState(getRefurbDeps(), dealId, selected) : "not_found"
     const overrides = (selected && getRefurbDeps().quoteOverrides) ? await getRefurbDeps().quoteOverrides!.list(dealId, selected) : []
-    var quoteOverrides = overrides.map((r) => ({
+    quoteOverrides = overrides.map((r) => ({
       id: r.id,
       itemId: r.itemId,
       taskId: r.taskId,
